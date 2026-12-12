@@ -1,0 +1,17 @@
+{
+  "name": "zawa-hd",
+  "version": "0.1.0",
+  "description": "Run Zawa (X-Design) cloud image features from Node.js, without an account",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "bin": { "zawa-hd": "./cli.js" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node cli.js"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}
