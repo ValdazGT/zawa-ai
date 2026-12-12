@@ -16,6 +16,7 @@ replays that protocol.
 | `enhance --gear portrait` | 人像增强 (`clearness_portrait`) | same |
 | `enhance --gear uhd` | **UHD AI** (`ai_super_clear`) | same |
 | `resize --width --height` | 无损改尺寸 (super resolution) | `matting/imagesr.json` |
+| `remove-text [--target text\|watermark]` | automatic text / watermark removal | `matting/eraser_watermark.json` |
 
 Verified without an account: a 720×720 JPEG comes back at 2560×2560 from the UHD
 gear; `resize` took a 200×265 source to 800×1060.
@@ -26,6 +27,7 @@ gear; `resize` took a 200×265 source to 800×1060.
 node cli.js enhance ./photo.jpg --gear uhd --width 720 --height 720 --out out.jpg
 node cli.js resize  ./photo.jpg --width 2000 --height 2000 --out big.jpg
 node cli.js enhance https://example.com/in.jpg --gear ultra
+node cli.js remove-text ./photo.jpg --target text --out clean.jpg
 node cli.js query <msg_id>
 node cli.js gears
 ```
@@ -72,9 +74,9 @@ authenticated, including the clientId mismatch that has to be worked around.
 
 ## Status
 
-Early. The enhancer family and resize are done and verified. Not ported yet: the
-matting/removal family (`matting/*seg*`, `eraser_watermark`, `logo_seg`), the AI
-background/product/reimage tasks, the expand and image-to-video endpoints, and the
-account endpoints on `api.zawa.ai`.
+Early. The enhancer family and resize are done and verified. Text/watermark removal is ported and verified too. The mask-based erasers and
+segmentation routes accept requests but need more parameters; `expand` and
+`ai_image_manipulation` answer `401 未登录` for a guest. See
+[05 — The other feature families](docs/05-other-features.md) for the map.
 
 Licence: private, all rights reserved.

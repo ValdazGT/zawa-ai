@@ -57,6 +57,19 @@ async function resize(client, imageUrl, opts = {}) {
   return waitFor(client, created, opts);
 }
 
+/**
+ * Removes text or a watermark from a photo (`matting/eraser_watermark.json`).
+ *
+ * @param {PosterClient} client
+ * @param {string} imageUrl
+ * @param {object} [opts] - `target` 'text' (default) or 'watermark', plus the
+ *   polling options.
+ */
+async function removeText(client, imageUrl, opts = {}) {
+  const created = await client.removeText(imageUrl, opts);
+  return waitFor(client, created, opts);
+}
+
 /** Shared create-response handling + polling loop. */
 async function waitFor(client, created, opts = {}) {
   const body = parse(created.body);
@@ -94,4 +107,4 @@ function withResponse(err, response) {
   return err;
 }
 
-export { enhance, resize, waitFor, ENHANCE_GEARS, sleep };
+export { enhance, resize, removeText, waitFor, ENHANCE_GEARS, sleep };

@@ -140,6 +140,27 @@ class PosterClient {
     ]);
   }
 
+  /**
+   * `matting/eraser_watermark.json` — automatic text / watermark removal.
+   * Mirrors DivisionTextWatermarkTask. With `automatic: true` the server detects
+   * the text itself and answers with the inpainted image; with `automatic: false`
+   * the answer is the detection mask (that is what the app shows as a preview).
+   */
+  removeText(imageUrl, opts = {}) {
+    const parameter = {
+      rsp_media_type: opts.rspMediaType || 'url',
+      requester: opts.requester || 'design_studio_app',
+      target: opts.target || 'text',   // 'text' | 'watermark'
+      automatic: opts.automatic !== false,
+      dilated: opts.dilated !== false,
+      return_translucent: !!opts.returnTranslucent,
+      rgb_mask: !!opts.rgbMask,
+    };
+    return this.post('matting/eraser_watermark.json', [
+      ['params', JSON.stringify({ parameter, media_info_list: mediaInfo(imageUrl, opts) })],
+    ]);
+  }
+
   /** Poll a task created by any of the above. */
   query(msgId, func = null) {
     const p = [['msg_id', msgId]];
