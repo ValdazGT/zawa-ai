@@ -62,10 +62,33 @@ Posts a `{media_info_list, parameter}` envelope and returns a task `msg_id`
 polled through `matting/query.json`. On a photo with no glasses the result is a
 pass-through (RMSE 0.0025 against the source), so the endpoint works for a guest.
 
+### Video watermark removal — `v1/mtlab/video_watermark_async`
+
+```json
+POST v1/mtlab/video_watermark_async   url=<video url>&aspect_ratio=<"1:1" …>  (aspect_ratio optional)
+GET  v1/mtlab/query?msg_id=…&type=video_watermark   → data.media_info_list[0].media_data
+```
+
+`VideoWatermarkTask` (roboneo) — it is what `WatermarkCheckHelper.onDownloadAnyway`
+calls when saving a feed video. A guest request is **accepted** and returns a
+processed video; the job runs under `type: "video_watermark"`.
+
+Caveat: on a synthetic overlay (white "ZAWA" text drawn top-right) the returned
+video kept the text (990 → 960 white pixels in that corner, i.e. re-encode noise
+only). The task exists to strip the app's own feed watermark, so it likely keys
+on that overlay rather than on arbitrary text. Not verified against a real feed
+video.
+
 ### OCR — `ocr/image_open_ocr.json`
 
 `image_url=…&source=1`. Returns `data.value.text` (array of strings) and
 `data.value.location` (quads per line). Read two overlaid strings correctly.
+
+### ai_puzzle recognition — `v2/ai_puzzle/recognition.json`
+
+`img_url=…` → `{"category":"clothes"}`. Guest-usable. `v2/ai_puzzle/create.json`
+is the next step and answered `100000 参数异常` with the fields tried
+(`img_info`, `label`, `cursor`, `count`), so its parameter shape is still unknown.
 
 ### Segmentation masks
 
@@ -147,8 +170,28 @@ imagefixer pipeline.
 |---|---|---|
 | `ai_image_expand/expand.json` | AI expand / outpainting | `401 未登录` |
 | `ai_image_manipulation/create_task` | AI reimage | `401 未登录` |
-| `ai_product/*`, `ai_model/*`, `ai_text_poster/*`, `ai_poster/*`, `ai_puzzle/*` | the AI studio features | all carry the login gate |
+| `ai_product/*`, `ai_model/*`, `ai_text_poster/*`, `ai_poster/*` | the AI studio features | all carry the login gate |
+| `image_compress/create.json` | image compression | `401 未登录` (`get_init_data` / `total` are readable) |
+| `v1/video/remove_watermark*` | another video-watermark route | `11001` |
+| `v1/mtlab/ai_text`, `v1/mtlab/ai_video_watermark_async` | — | `10007` |
 | `api.zawa.ai/*` | account, subscription, agent | login by definition |
 
 The `401` is the server's own login check, before any work happens — the request
 signature is fine (the same client signs every guest-usable call above).
+
+## Guest-readable config (no output, but useful)
+
+These answer a guest and are how the app discovers its own gear names and
+prices:
+
+| endpoint | what it gives |
+|---|---|
+| `imagefixer/init` | every repair gear + price tip (see above) |
+| `ai_poster/get_conf` | 12 KB of poster categories/formulas |
+| `ai_puzzle/get_conf` | puzzle labels |
+| `ai_product/model_list` | AI Goods models (`flux` …) |
+| `ai_logo/init` | 38 KB, points at `titan-h5.meitu.com` for the logo flow |
+| `ai_image_manipulation/get_init_data` | preset prompts, mask flags |
+| `image_compress/init` | compression gears |
+| `sample/images` | sample gallery |
+| `panel/tab_list` | home tabs |
