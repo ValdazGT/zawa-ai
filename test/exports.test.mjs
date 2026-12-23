@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import * as esm from 'zawa-hd';
+
+const require = createRequire(import.meta.url);
+const cjs = require('zawa-hd');
+
+test('ESM and CJS entry points expose the same core API', () => {
+  for (const name of ['PosterClient', 'enhance', 'resize', 'cutout', 'removeText', 'removeLogo',
+    'subjectMask', 'sign', 'uploadFile', 'uploadBuffer', 'ENHANCE_GEARS']) {
+    const kind = name === 'ENHANCE_GEARS' ? 'object' : 'function';
+    assert.equal(typeof esm[name], kind, `esm ${name}`);
+    assert.equal(typeof cjs[name], kind, `cjs ${name}`);
+  }
+});
+
+test('signer produces the known vector in both builds', () => {
+  const args = ['matting/query.json', ['abc', 'def'], '6184556633574670337', 1700000000000];
+  const expected = 'd54720705890a6adbb640d30294c07d7';
+  assert.equal(esm.sign(...args).sig, expected);
+  assert.equal(cjs.sign(...args).sig, expected);
+  assert.deepEqual(esm.sign(...args), cjs.sign(...args));
+});
+
+test('default export works from both entry points', () => {
+  assert.equal(typeof esm.default.PosterClient, 'function');
+  assert.equal(typeof cjs.default.PosterClient, 'function');
+  assert.equal(esm.default.SIGN_ID, cjs.default.SIGN_ID);
+  assert.equal(esm.default.SIGN_ID, '6184556633574670337');
+});
+
+test('the enhancer gear table is identical in both builds and holds the real algorithm names', () => {
+  assert.deepEqual(esm.ENHANCE_GEARS, cjs.ENHANCE_GEARS);
+  for (const alg of ['clearness_high', 'clearness', 'clearness_portrait', 'ai_super_clear']) {
+    assert.ok(Object.values(esm.ENHANCE_GEARS).includes(alg), alg);
+  }
+});
+
+test('upload helpers work from the CJS build', () => {
+  assert.equal(cjs.PHOTO_TYPE, 'vesdk-wink-photo');
+  assert.equal(cjs.defaultUploadType('photo.jpg', false), 'vesdk-wink-photo');
+  assert.equal(cjs.guessMime('x.png'), 'image/png');
+});
+
+test('every file in src is present in dist/esm and dist/cjs', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const src = fs.readdirSync(path.join(root, 'src')).filter((f) => f.endsWith('.js')).sort();
+  const esmFiles = fs.readdirSync(path.join(root, 'dist/esm')).filter((f) => f.endsWith('.js')).sort();
+  const cjsFiles = fs.readdirSync(path.join(root, 'dist/cjs')).filter((f) => f.endsWith('.cjs')).sort();
+  assert.deepEqual(esmFiles, src);
+  assert.deepEqual(cjsFiles, src.map((f) => f.replace(/\.js$/, '.cjs')));
+  assert.ok(fs.existsSync(path.join(root, 'dist/types/index.d.ts')));
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, 'dist/esm/package.json'), 'utf8')), { type: 'module' });
+});

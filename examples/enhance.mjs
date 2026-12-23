@@ -1,8 +1,6 @@
 // Enhance a local file with the UHD AI gear and save the result.
 import fs from 'node:fs';
-import { PosterClient } from '../src/api.js';
-import { enhance } from '../src/enhance.js';
-import { uploadFile, defaultUploadType, guessMime } from '../src/upload.js';
+import { PosterClient, enhance, uploadFile, defaultUploadType, guessMime } from 'zawa-hd';
 
 const file = process.argv[2] || 'photo.jpg';
 const up = await uploadFile(file, {

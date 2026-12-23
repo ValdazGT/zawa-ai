@@ -1,17 +1,53 @@
 {
   "name": "zawa-hd",
-  "version": "0.1.0",
-  "description": "Run Zawa (X-Design) cloud image features from Node.js, without an account",
+  "version": "0.2.0",
+  "description": "Node.js client for Zawa (X-Design) cloud image features on api.posters.meitu.com - enhancer (HD/Ultra/Portrait/UHD AI), resize, cutout, logo and text removal, OCR; no account required",
   "type": "module",
-  "main": "src/index.js",
+  "main": "./dist/cjs/index.cjs",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/types/index.d.ts",
   "exports": {
-    ".": "./src/index.js"
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.cjs"
+    },
+    "./package.json": "./package.json"
   },
-  "bin": { "zawa-hd": "./cli.js" },
-  "engines": { "node": ">=20" },
+  "bin": {
+    "zawa-hd": "./dist/esm/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
-    "start": "node cli.js"
+    "build": "node scripts/build.mjs",
+    "pretest": "npm run build",
+    "test": "node --test test/*.test.mjs",
+    "start": "node cli.js",
+    "prepublishOnly": "npm run build"
   },
-  "license": "UNLICENSED",
-  "private": true
+  "keywords": [
+    "ai-enhance",
+    "cutout",
+    "hd",
+    "meitu",
+    "poster",
+    "reverse-engineering",
+    "super-resolution",
+    "upscale",
+    "x-design",
+    "zawa"
+  ],
+  "author": "Nixel",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
 }
