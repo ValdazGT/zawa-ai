@@ -70,6 +70,33 @@ async function removeText(client, imageUrl, opts = {}) {
   return waitFor(client, created, opts);
 }
 
+/** Pull the first media_data out of an immediate (non-polled) response. */
+function immediateUrl(created) {
+  const body = parse(created.body);
+  const d = (body && body.data) || {};
+  if (body && body.error_code && body.error_code !== 0) {
+    throw withResponse(new Error(`failed: ${body.error_code} ${body.msg || body.error || ''}`), body);
+  }
+  if (d.error_code && d.error_code !== 0) {
+    throw withResponse(new Error(`failed: ${d.error_code} ${d.error_msg || ''}`), d);
+  }
+  const list = d.media_info_list || [];
+  if (!list.length) throw withResponse(new Error(`no media_info_list in: ${created.body.slice(0, 200)}`), body);
+  return { url: list[0].media_data, profiles: list[0].media_profiles || {}, raw: d };
+}
+
+/**
+ * Removes the background (cutout). Returns an RGBA PNG URL directly — the
+ * endpoint answers in one shot, there is no task to poll.
+ *
+ * @param {PosterClient} client
+ * @param {string} imageUrl
+ * @param {{variant?: '1'|'2c', modelType?: number}} [opts]
+ */
+async function cutout(client, imageUrl, opts = {}) {
+  return immediateUrl(await client.cutout(imageUrl, opts));
+}
+
 /** Shared create-response handling + polling loop. */
 async function waitFor(client, created, opts = {}) {
   const body = parse(created.body);
@@ -107,4 +134,4 @@ function withResponse(err, response) {
   return err;
 }
 
-export { enhance, resize, removeText, waitFor, ENHANCE_GEARS, sleep };
+export { enhance, resize, removeText, cutout, waitFor, immediateUrl, ENHANCE_GEARS, sleep };

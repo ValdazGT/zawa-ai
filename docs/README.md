@@ -6,4 +6,4 @@
 | 02 | [Request signing](02-request-signing.md) | `sig`/`sigTime`/`sigVersion`, the shared `libnativeff.so`, and how the working clientId was found |
 | 03 | [The enhancer](03-enhancer.md) | HD / Ultra HD / Portrait / UHD AI request shapes, both cloud endpoints, error codes |
 | 04 | [Uploading and the task pipeline](04-uploading.md) | why the worker needs a Meitu URL, `upload/policy`, and the create → poll → download loop |
-| 05 | [The other feature families](05-other-features.md) | text/watermark removal, the mask-based erasers, and which routes need an account |
+| 05 | [The other feature families](05-other-features.md) | cutout, text/watermark removal, OCR, the mask-based erasers, and the login-gated imagefixer family |

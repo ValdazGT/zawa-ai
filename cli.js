@@ -2,7 +2,7 @@
 // Command line for zawa-hd. All cloud calls work without an account.
 import fs from 'node:fs';
 import { PosterClient } from './src/api.js';
-import { enhance, resize, removeText, ENHANCE_GEARS } from './src/enhance.js';
+import { enhance, resize, removeText, cutout, ENHANCE_GEARS } from './src/enhance.js';
 import { sign } from './src/sig.js';
 import { SIGN_ID } from './src/api.js';
 import { uploadFile, defaultUploadType, guessMime, isPhotoFile, isVideoFile } from './src/upload.js';
@@ -25,6 +25,7 @@ const USAGE = `zawa-hd — Zawa (X-Design) cloud image features from the CLI
                                   [--width N --height N] [--png] [--out file]
   node cli.js resize  <image_url|file> --width N --height N [--downscale] [--out file]
   node cli.js remove-text <image_url|file> [--target text|watermark] [--out file]
+  node cli.js cutout    <image_url|file> [--variant 2c] [--out file]
   node cli.js query   <msg_id>
   node cli.js gears
   node cli.js sign    <path> [values...]
@@ -97,6 +98,8 @@ async function main() {
       width: args.width ? Number(args.width) : undefined,
       height: args.height ? Number(args.height) : undefined,
     });
+  } else if (cmd === 'cutout' || cmd === 'sod') {
+    result = await cutout(client, url, { ...common, variant: args.variant || '1', modelType: args['model-type'] ? Number(args['model-type']) : undefined });
   } else if (cmd === 'remove-text' || cmd === 'removeText') {
     result = await removeText(client, url, { ...common, target: args.target || 'text' });
   } else if (cmd === 'resize') {

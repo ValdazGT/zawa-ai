@@ -161,6 +161,28 @@ class PosterClient {
     ]);
   }
 
+  /**
+   * `matting/sod.json` — background removal / cutout. The answer is immediate
+   * (no polling): an RGBA PNG whose alpha is the foreground mask.
+   *
+   * Mirrors CutoutTask.detectImage: body field `sod` carries the CutoutMediaInfo
+   * (`media_info_list` + `parameter`). `sod_2c` is the second variant the app
+   * falls back to when its feature switch is on.
+   *
+   * @param {string} imageUrl
+   * @param {{modelType?: number, nMask?: boolean, rspMediaType?: string}} [opts]
+   */
+  cutout(imageUrl, opts = {}) {
+    const parameter = {
+      rsp_media_type: opts.rspMediaType || 'png',
+      nMask: opts.nMask !== false,
+      exist_salient: false,
+    };
+    if (opts.modelType != null) parameter.model_type = opts.modelType;
+    const sod = JSON.stringify({ media_info_list: mediaInfo(imageUrl, opts), parameter });
+    return this.post(opts.variant === '2c' ? 'matting/sod_2c.json' : 'matting/sod.json', [['sod', sod]]);
+  }
+
   /** Poll a task created by any of the above. */
   query(msgId, func = null) {
     const p = [['msg_id', msgId]];
