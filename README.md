@@ -18,6 +18,7 @@ replays that protocol.
 | `resize --width --height` | 无损改尺寸 (super resolution) | `matting/imagesr.json` |
 | `remove-text [--target text\|watermark]` | automatic text / watermark removal | `matting/eraser_watermark.json` |
 | `cutout [--variant 2c]` | background removal (RGBA PNG) | `matting/sod.json` |
+| `remove-logo [--mask]` | logo detection + removal | `matting/logo_seg.json` |
 
 Verified without an account: a 720×720 JPEG comes back at 2560×2560 from the UHD
 gear; `resize` took a 200×265 source to 800×1060.
@@ -30,6 +31,7 @@ node cli.js resize  ./photo.jpg --width 2000 --height 2000 --out big.jpg
 node cli.js enhance https://example.com/in.jpg --gear ultra
 node cli.js remove-text ./photo.jpg --target text --out clean.jpg
 node cli.js cutout ./photo.jpg --out cutout.png
+node cli.js remove-logo ./photo.jpg --out clean.jpg   # --mask untuk masknya saja
 node cli.js query <msg_id>
 node cli.js gears
 ```
@@ -76,8 +78,8 @@ authenticated, including the clientId mismatch that has to be worked around.
 
 ## Status
 
-Early. The enhancer family and resize are done and verified. Text/watermark removal and cutout (background removal) are ported and verified
-too. The mask-based erasers and segmentation routes accept requests but need more
+Early. The enhancer family and resize are done and verified. Text/watermark removal, cutout (background removal) and logo removal are ported
+and verified too (logo tasks queue for minutes — see docs). The mask-based erasers and segmentation routes accept requests but need more
 parameters; the whole `imagefixer` repair family, `expand` and
 `ai_image_manipulation` answer `401 未登录` for a guest. See
 [05 — The other feature families](docs/05-other-features.md) for the map.

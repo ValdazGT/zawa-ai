@@ -70,6 +70,25 @@ async function removeText(client, imageUrl, opts = {}) {
   return waitFor(client, created, opts);
 }
 
+/**
+ * Removes a logo from a photo (`matting/logo_seg.json`).
+ *
+ * @param {PosterClient} client
+ * @param {string} imageUrl
+ * @param {{inpaint?: boolean, pollMs?: number, timeoutMs?: number}} [opts]
+ *   `inpaint: false` returns the detection mask instead of the cleaned photo.
+ */
+async function removeLogo(client, imageUrl, opts = {}) {
+  const created = await client.logoRemoval(imageUrl, opts);
+  return waitFor(client, created, opts);
+}
+
+/** Subject / person mask (`matting/pet_ins_seg.json`). */
+async function subjectMask(client, imageUrl, opts = {}) {
+  const created = await client.subjectMask(imageUrl, opts);
+  return waitFor(client, created, opts);
+}
+
 /** Pull the first media_data out of an immediate (non-polled) response. */
 function immediateUrl(created) {
   const body = parse(created.body);
@@ -116,7 +135,7 @@ async function waitFor(client, created, opts = {}) {
     if (opts.onProgress) opts.onProgress(r);
     if (r.error_code === 0 && r.media_info_list && r.media_info_list.length) {
       const info = r.media_info_list[0];
-      return { msgId, url: info.media_data, profiles: info.media_profiles || {}, raw: r };
+      return { msgId, url: info.media_data, profiles: info.media_profiles || {}, parameter: r.parameter, raw: r };
     }
     if (r.error_code && !PENDING.has(r.error_code)) {
       throw withResponse(new Error(`task failed: ${r.error_code} ${r.error_msg || ''}`), r);
@@ -134,4 +153,4 @@ function withResponse(err, response) {
   return err;
 }
 
-export { enhance, resize, removeText, cutout, waitFor, immediateUrl, ENHANCE_GEARS, sleep };
+export { enhance, resize, removeText, removeLogo, subjectMask, cutout, waitFor, immediateUrl, ENHANCE_GEARS, sleep };

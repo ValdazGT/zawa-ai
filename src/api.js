@@ -183,6 +183,44 @@ class PosterClient {
     return this.post(opts.variant === '2c' ? 'matting/sod_2c.json' : 'matting/sod.json', [['sod', sod]]);
   }
 
+  /**
+   * `matting/logo_seg.json` — logo detection / removal.
+   * Mirrors DivisionLogoTask: SmartRemoverReq with a LogoSegParameter whose
+   * defaults are the app's own (requester "design_studio", task "logo_seg").
+   *
+   * `inpaint: true` (default) returns the photo with the logo painted out and
+   * the detection boxes in `parameter.detected_boxes`; `inpaint: false` returns
+   * the binary mask. The task queues slowly — minutes, not seconds.
+   */
+  logoRemoval(imageUrl, opts = {}) {
+    const parameter = {
+      inpaint: opts.inpaint !== false,
+      requester: opts.requester || 'design_studio',
+      task: opts.task || 'logo_seg',
+      userboxes: opts.userboxes || [],
+      rsp_media_type: opts.rspMediaType || 'url',
+    };
+    return this.post('matting/logo_seg.json', [
+      ['params', JSON.stringify({ parameter, media_info_list: mediaInfo(imageUrl, opts) })],
+    ]);
+  }
+
+  /**
+   * `matting/pet_ins_seg.json` — subject / passerby segmentation mask.
+   * Mirrors DivisionPassersTask. The app sends `zhuti-luren-ins-box: 1`; the
+   * merge flag comes along when it wants the merged mask.
+   */
+  subjectMask(imageUrl, opts = {}) {
+    const parameter = {
+      rsp_media_type: 'url',
+      'zhuti-luren-ins-box': 1,
+      ...(opts.merge === false ? {} : { 'zhuti-luren-merge': 1 }),
+    };
+    return this.post('matting/pet_ins_seg.json', [
+      ['params', JSON.stringify({ parameter, media_info_list: mediaInfo(imageUrl, opts) })],
+    ]);
+  }
+
   /** Poll a task created by any of the above. */
   query(msgId, func = null) {
     const p = [['msg_id', msgId]];

@@ -84,6 +84,47 @@ video.
 `image_url=…&source=1`. Returns `data.value.text` (array of strings) and
 `data.value.location` (quads per line). Read two overlaid strings correctly.
 
+### Logo removal — `matting/logo_seg.json`
+
+`DivisionLogoTask` → `wx1.w`. Same `SmartRemoverReq` envelope with a
+`LogoSegParameter`; the app passes **all defaults**:
+
+```json
+{
+  "parameter": { "inpaint": true, "requester": "design_studio", "task": "logo_seg",
+                 "userboxes": [], "rsp_media_type": "url" },
+  "media_info_list": [ { "media_data": "https://…", "media_profiles": { "media_data_type": "url" } } ]
+}
+```
+
+* `inpaint: true` → the photo with the logo painted out, and the detected box in
+  `data.parameter.detected_boxes` (normalised 0–1 quad).
+* `inpaint: false` → the binary mask.
+
+Verified on a photo with a drawn blue badge + wordmark: the box landed exactly on
+the badge (`[[0.664,0.062] … [0.956,0.207]]`) and the blue pixels went `11144 → 0`.
+On a photo with no logo: empty mask and the inpainted image is byte-identical to
+the source.
+
+**The queue is slow for this task** — the two runs waited ~4 minutes before the
+worker picked them up (`waiting_time: 263109` ms, `alg_process_time` 227 ms). Use a
+long polling window; the default 5 s poll will look like a timeout otherwise.
+
+### Subject / passerby mask — `matting/pet_ins_seg.json`
+
+`DivisionPassersTask` → `wx1.m`, a `NormalParameter` with `rsp_media_type: "url"`
+and the count box `zhuti-luren-ins-box: 1` (and `zhuti-luren-merge: 1` for the
+merged mask — the combination that returns quickly):
+
+```json
+{ "parameter": { "rsp_media_type": "url", "zhuti-luren-ins-box": 1, "zhuti-luren-merge": 1 },
+  "media_info_list": [ … ] }
+```
+
+Returns a binary PNG mask (640×564, 2 colours, 4.4 KB, ~44 % coverage on the test
+portrait). `ins-box` alone queued past the 5-minute poll window; `merge` alone
+answers `100006`.
+
 ### ai_puzzle recognition — `v2/ai_puzzle/recognition.json`
 
 `img_url=…` → `{"category":"clothes"}`. Guest-usable. `v2/ai_puzzle/create.json`
@@ -102,12 +143,11 @@ is the next step and answered `100000 参数异常` with the fields tried
 
 | endpoint | what | answer |
 |---|---|---|
-| `matting/logo_seg.json` | logo detection / removal | task created, then `100007 服务异常` |
-| `matting/znxc.json` | AI eraser (image + mask) | `300004` |
+| `matting/znxc.json` | AI eraser (image + mask) | `300004` — tried the app's `{rsp_media_type:"png", use_sod:"false", model_type:"lama"}` with image + PNG mask, still rejected |
 | `matting/text_remover_img_sd.json` | AI eraser variant | task created (needs mask as 2nd media) |
-| `matting/aigc_auto_ident_elim_flow.json` | auto identify & eliminate | `300022` |
-| `matting/aigc_passerby_remove_flow.json` | automatic passerby removal | `300025` |
-| `matting/aigc_logo_remove_flow.json` | automatic logo removal | `300024` |
+| `matting/aigc_auto_ident_elim_flow.json` | auto identify & eliminate | `300022` — even with the app's exact `{target, automatic:false, rsp_media_type:"png", userboxes:"", requester:"design_studio"}` |
+| `matting/aigc_passerby_remove_flow.json` | automatic passerby removal | `300025` — even with `{remove_type:"passby", img_sd_params:"{\"parameter\":{\"rsp_media_type\":\"url\"}}"}` |
+| `matting/aigc_logo_remove_flow.json` | automatic logo removal | `300024` — even with `init_images={url}` + empty params |
 | `matting/mtfashionrec.json` | fashion recognition | `300011` |
 | `matting/poster_layering.json` | poster layering | task created, timed out |
 
