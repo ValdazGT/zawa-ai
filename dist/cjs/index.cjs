@@ -31,11 +31,13 @@ __export(index_exports, {
   UPLOAD_SIGN_ID: () => import_upload.UPLOAD_SIGN_ID,
   VIDEO_TYPE: () => import_upload.VIDEO_TYPE,
   cutout: () => import_enhance.cutout,
+  decodeImageInput: () => import_source.decodeImageInput,
   default: () => index_default,
   defaultSuffix: () => import_upload.defaultSuffix,
   defaultUploadType: () => import_upload.defaultUploadType,
   enhance: () => import_enhance.enhance,
   guessMime: () => import_upload.guessMime,
+  imageSize: () => import_source.imageSize,
   isPhotoFile: () => import_upload.isPhotoFile,
   isVideoFile: () => import_upload.isVideoFile,
   md5NibbleSwapHex: () => import_sig.md5NibbleSwapHex,
@@ -44,10 +46,12 @@ __export(index_exports, {
   removeText: () => import_enhance.removeText,
   requestPolicy: () => import_upload.requestPolicy,
   resize: () => import_enhance.resize,
+  resolveSource: () => import_source.resolveSource,
   secretFor: () => import_secrets.secretFor,
   sign: () => import_sig.sign,
   signedParams: () => import_sig.signedParams,
   sleep: () => import_enhance.sleep,
+  sniffMime: () => import_upload.sniffMime,
   subjectMask: () => import_enhance.subjectMask,
   uploadBuffer: () => import_upload.uploadBuffer,
   uploadFile: () => import_upload.uploadFile,
@@ -59,6 +63,7 @@ var import_enhance = require("./enhance.cjs");
 var import_sig = require("./sig.cjs");
 var import_secrets = require("./secrets.cjs");
 var import_upload = require("./upload.cjs");
+var import_source = require("./source.cjs");
 var index_default = {
   PosterClient: import_api.PosterClient,
   DEFAULT_BASE: import_api.DEFAULT_BASE,
@@ -92,8 +97,12 @@ var index_default = {
   defaultUploadType: import_upload.defaultUploadType,
   defaultSuffix: import_upload.defaultSuffix,
   guessMime: import_upload.guessMime,
+  sniffMime: import_upload.sniffMime,
   isPhotoFile: import_upload.isPhotoFile,
-  isVideoFile: import_upload.isVideoFile
+  isVideoFile: import_upload.isVideoFile,
+  resolveSource: import_source.resolveSource,
+  decodeImageInput: import_source.decodeImageInput,
+  imageSize: import_source.imageSize
 };
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
@@ -111,10 +120,12 @@ var index_default = {
   UPLOAD_SIGN_ID,
   VIDEO_TYPE,
   cutout,
+  decodeImageInput,
   defaultSuffix,
   defaultUploadType,
   enhance,
   guessMime,
+  imageSize,
   isPhotoFile,
   isVideoFile,
   md5NibbleSwapHex,
@@ -123,10 +134,12 @@ var index_default = {
   removeText,
   requestPolicy,
   resize,
+  resolveSource,
   secretFor,
   sign,
   signedParams,
   sleep,
+  sniffMime,
   subjectMask,
   uploadBuffer,
   uploadFile,

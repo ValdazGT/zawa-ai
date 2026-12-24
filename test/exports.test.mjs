@@ -56,3 +56,27 @@ test('every file in src is present in dist/esm and dist/cjs', async () => {
   assert.ok(fs.existsSync(path.join(root, 'dist/types/index.d.ts')));
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, 'dist/esm/package.json'), 'utf8')), { type: 'module' });
 });
+
+test('buffer and base64 image inputs are decoded without network', () => {
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64');
+  for (const build of [esm, cjs]) {
+    const fromBuf = build.decodeImageInput(png);
+    assert.equal(fromBuf.mime, 'image/png');
+    assert.deepEqual(fromBuf.size, { width: 1, height: 1 });
+    const fromB64 = build.decodeImageInput(png.toString('base64'));
+    assert.equal(fromB64.mime, 'image/png');
+    const fromDataUrl = build.decodeImageInput('data:image/png;base64,' + png.toString('base64'));
+    assert.equal(fromDataUrl.mime, 'image/png');
+    assert.ok(fromDataUrl.buffer.equals(png));
+    assert.equal(build.sniffMime(Buffer.from([0xff, 0xd8, 0xff, 0xe0])), 'image/jpeg');
+    assert.equal(build.decodeImageInput('photo.jpg'), null);
+  }
+});
+
+test('resolveSource passes URLs through and rejects unknown strings', async () => {
+  const r = await esm.resolveSource('https://example.com/a.jpg');
+  assert.deepEqual(r, { url: 'https://example.com/a.jpg', uploaded: false });
+  await assert.rejects(() => esm.resolveSource('not-an-image'), /unsupported image input/);
+});

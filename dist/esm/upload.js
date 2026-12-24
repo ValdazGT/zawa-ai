@@ -29,6 +29,23 @@ function defaultSuffix(file, type) {
   if (m) return m[1].toLowerCase();
   return type === PHOTO_TYPE ? "jpg" : "mp4";
 }
+function sniffMime(buf) {
+  const b = Buffer.isBuffer(buf) ? buf : Buffer.from(buf);
+  if (b.length >= 3 && b[0] === 255 && b[1] === 216 && b[2] === 255) return "image/jpeg";
+  if (b.length >= 8 && b.readUInt32BE(0) === 2303741511 && b.readUInt32BE(4) === 218765834) return "image/png";
+  if (b.length >= 12 && b.toString("ascii", 0, 4) === "RIFF" && b.toString("ascii", 8, 12) === "WEBP") return "image/webp";
+  if (b.length >= 6 && /^GIF8[79]a$/.test(b.toString("ascii", 0, 6))) return "image/gif";
+  if (b.length >= 2 && b[0] === 66 && b[1] === 77) return "image/bmp";
+  if (b.length >= 12 && b.toString("ascii", 4, 8) === "ftyp") {
+    const brand = b.toString("ascii", 8, 12);
+    if (brand === "avif" || brand === "avis") return "image/avif";
+    return "image/heic";
+  }
+  if (b.length >= 4 && (b[0] === 73 && b[1] === 73 && b[2] === 42 || b[0] === 77 && b[1] === 77 && b[2] === 0 && b[3] === 42)) {
+    return "image/tiff";
+  }
+  return null;
+}
 function guessMime(file) {
   return /^.*\.(jpg|jpeg)$/i.test(String(file)) ? "image/jpeg" : /^.*\.png$/i.test(String(file)) ? "image/png" : /^.*\.webp$/i.test(String(file)) ? "image/webp" : /^.*\.(mov)$/i.test(String(file)) ? "video/quicktime" : /^.*\.(webm)$/i.test(String(file)) ? "video/webm" : /^.*\.(mp4|m4v)$/i.test(String(file)) ? "video/mp4" : "application/octet-stream";
 }
@@ -90,17 +107,23 @@ async function requestPolicy(opts = {}) {
   throw lastErr || new Error("upload/policy failed");
 }
 async function uploadBuffer(data, opts = {}) {
-  const policy = await requestPolicy(opts);
+  const buf = Buffer.isBuffer(data) ? data : Buffer.from(data);
+  const mime = opts.mime || sniffMime(buf) || guessMime(opts.filename);
+  const type = opts.type || (mime.startsWith("image/") || isPhotoFile(opts.filename) ? PHOTO_TYPE : VIDEO_TYPE);
+  const ext = type === PHOTO_TYPE ? mime === "image/jpeg" ? "jpg" : mime.split("/")[1] || "jpg" : "mp4";
+  const filename = opts.filename || `upload.${ext}`;
+  const uploadOpts = { ...opts, filename, mime, type, suffix: opts.suffix == null ? defaultSuffix(filename, type) : opts.suffix };
+  const policy = await requestPolicy(uploadOpts);
   const order = policy.order || ["qiniu"];
   const results = [];
-  if (order.includes("qiniu") && policy.qiniu && opts.useOss !== true) {
+  if (order.includes("qiniu") && policy.qiniu && uploadOpts.useOss !== true) {
     const qi = policy.qiniu;
     const { body, contentType } = multipart(
       { token: qi.token, key: qi.key },
       "file",
-      opts.filename || "video.mp4",
-      opts.mime || guessMime(opts.filename),
-      data
+      filename,
+      mime,
+      buf
     );
     const res = await fetch((qi.url || "https://up-qagw.meitudata.com") + "/", {
       method: "POST",
@@ -124,7 +147,7 @@ async function uploadBuffer(data, opts = {}) {
     const dateShort = date.slice(0, 8);
     const host = (oss.url || "https://upload.meitudata.com").replace(/^https?:\/\//, "");
     const key = oss.key;
-    const contentMd5 = crypto.createHash("md5").update(data).digest("base64");
+    const contentMd5 = crypto.createHash("md5").update(buf).digest("base64");
     const scope = `${dateShort}/${oss.region}/oss/aliyun_v4_request`;
     const canonicalHeaders = `content-md5:${contentMd5}
 host:${host}
@@ -138,7 +161,7 @@ x-oss-security-token:${oss.credentials.session_token}
       "",
       canonicalHeaders,
       signedHeaders,
-      crypto.createHash("sha256").update(data).digest("hex")
+      crypto.createHash("sha256").update(buf).digest("hex")
     ].join("\n");
     const stringToSign = [
       "OSS4-HMAC-SHA256",
@@ -159,7 +182,7 @@ x-oss-security-token:${oss.credentials.session_token}
         "x-oss-content-sha256": "UNSIGNED-PAYLOAD",
         "Authorization": authorization
       },
-      body: data
+      body: buf
     });
     const text = await res.text();
     results.push({ storage: "oss", status: res.status, response: text.slice(0, 300) });
@@ -169,7 +192,8 @@ x-oss-security-token:${oss.credentials.session_token}
   throw new Error("no upload provider available: " + JSON.stringify(order));
 }
 async function uploadFile(path, opts = {}) {
-  return uploadBuffer(fs.readFileSync(path), opts);
+  const filename = path.split(/[\\/]/).pop();
+  return uploadBuffer(fs.readFileSync(path), { filename, ...opts });
 }
 export {
   MODULE,
@@ -182,6 +206,7 @@ export {
   isPhotoFile,
   isVideoFile,
   requestPolicy,
+  sniffMime,
   uploadBuffer,
   uploadFile
 };

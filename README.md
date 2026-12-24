@@ -53,24 +53,31 @@ const client = new PosterClient();
 enhance(client, 'https://…/photo.jpg', { gear: 'ultra' }).then((r) => console.log(r.url));
 ```
 
-Local files are uploaded through Meitu's shared `upload/policy` service first,
-because the cloud worker only fetches sources on Meitu storage. A third-party URL
-leaves the task queued forever.
+Image sources can be an http(s) URL, a local file path, a `Buffer`/`Uint8Array`,
+a base64 string or a data URL. Anything other than an http(s) URL is uploaded
+through Meitu's shared `upload/policy` service first, because the cloud worker
+only fetches sources on Meitu storage; a third-party URL leaves the task queued
+forever.
 
 ```js
 import fs from 'node:fs';
-import {
-  PosterClient, enhance, uploadFile, defaultUploadType, guessMime,
-} from 'zawa-ai';
+import { PosterClient, enhance } from 'zawa-ai';
 
-const up = await uploadFile('photo.jpg', {
-  filename: 'photo.jpg',
-  mime: guessMime('photo.jpg'),
-  type: defaultUploadType('photo.jpg', false),
-});
-const r = await enhance(new PosterClient(), up.url, { gear: 'uhd', width: 720, height: 720 });
-fs.writeFileSync('out.jpg', Buffer.from(await (await fetch(r.url)).arrayBuffer()));
+const client = new PosterClient();
+const buf = fs.readFileSync('photo.jpg');
+
+const fromBuffer = await enhance(client, buf, { gear: 'uhd' });
+const fromBase64 = await enhance(client, buf.toString('base64'), { gear: 'hd' });
+const fromPath = await enhance(client, 'photo.jpg', { gear: 'ultra' });
+const fromDataUrl = await enhance(client, 'data:image/jpeg;base64,' + buf.toString('base64'), { gear: 'portrait' });
+
+fs.writeFileSync('out.jpg', Buffer.from(await (await fetch(fromBuffer.url)).arrayBuffer()));
 ```
+
+For UHD the source dimensions are detected from the buffer (JPEG, PNG, WebP,
+GIF, BMP); pass `width`/`height` when the format is not detected or the input is
+a URL. `uploadFile(path)` and `uploadBuffer(buf)` are still there when you want
+the Meitu URL without running a task.
 
 Other helpers (`client` is a `PosterClient`; `url` is a Meitu-uploaded image URL):
 

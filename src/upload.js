@@ -48,6 +48,25 @@ function defaultSuffix(file, type) {
   return type === PHOTO_TYPE ? 'jpg' : 'mp4';
 }
 
+function sniffMime(buf) {
+  const b = Buffer.isBuffer(buf) ? buf : Buffer.from(buf);
+  if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+  if (b.length >= 8 && b.readUInt32BE(0) === 0x89504e47 && b.readUInt32BE(4) === 0x0d0a1a0a) return 'image/png';
+  if (b.length >= 12 && b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') return 'image/webp';
+  if (b.length >= 6 && /^GIF8[79]a$/.test(b.toString('ascii', 0, 6))) return 'image/gif';
+  if (b.length >= 2 && b[0] === 0x42 && b[1] === 0x4d) return 'image/bmp';
+  if (b.length >= 12 && b.toString('ascii', 4, 8) === 'ftyp') {
+    const brand = b.toString('ascii', 8, 12);
+    if (brand === 'avif' || brand === 'avis') return 'image/avif';
+    return 'image/heic';
+  }
+  if (b.length >= 4 && ((b[0] === 0x49 && b[1] === 0x49 && b[2] === 0x2a) ||
+    (b[0] === 0x4d && b[1] === 0x4d && b[2] === 0 && b[3] === 0x2a))) {
+    return 'image/tiff';
+  }
+  return null;
+}
+
 function guessMime(file) {
   return /^.*\.(jpg|jpeg)$/i.test(String(file)) ? 'image/jpeg'
     : /^.*\.png$/i.test(String(file)) ? 'image/png'
@@ -122,17 +141,24 @@ async function requestPolicy(opts = {}) {
  * @returns {Promise<{url: string, storage: string, policy: object, response: any}>}
  */
 async function uploadBuffer(data, opts = {}) {
-  const policy = await requestPolicy(opts);
+  const buf = Buffer.isBuffer(data) ? data : Buffer.from(data);
+  const mime = opts.mime || sniffMime(buf) || guessMime(opts.filename);
+  const type = opts.type || (mime.startsWith('image/') || isPhotoFile(opts.filename) ? PHOTO_TYPE : VIDEO_TYPE);
+  const ext = type === PHOTO_TYPE
+    ? (mime === 'image/jpeg' ? 'jpg' : mime.split('/')[1] || 'jpg')
+    : 'mp4';
+  const filename = opts.filename || `upload.${ext}`;
+  const uploadOpts = { ...opts, filename, mime, type, suffix: opts.suffix == null ? defaultSuffix(filename, type) : opts.suffix };
+  const policy = await requestPolicy(uploadOpts);
   const order = policy.order || ['qiniu'];
   const results = [];
 
   // Qiniu multipart upload; the response callback returns the final URL.
-  if (order.includes('qiniu') && policy.qiniu && opts.useOss !== true) {
+  if (order.includes('qiniu') && policy.qiniu && uploadOpts.useOss !== true) {
     const qi = policy.qiniu;
     const { body, contentType } = multipart(
       { token: qi.token, key: qi.key },
-      'file', opts.filename || 'video.mp4',
-      opts.mime || guessMime(opts.filename), data);
+      'file', filename, mime, buf);
     const res = await fetch((qi.url || 'https://up-qagw.meitudata.com') + '/', {
       method: 'POST', headers: { 'Content-Type': contentType, 'User-Agent': 'okhttp/4.12.0' }, body,
     });
@@ -151,13 +177,13 @@ async function uploadBuffer(data, opts = {}) {
     const dateShort = date.slice(0, 8);
     const host = (oss.url || 'https://upload.meitudata.com').replace(/^https?:\/\//, '');
     const key = oss.key;
-    const contentMd5 = crypto.createHash('md5').update(data).digest('base64');
+    const contentMd5 = crypto.createHash('md5').update(buf).digest('base64');
     const scope = `${dateShort}/${oss.region}/oss/aliyun_v4_request`;
     const canonicalHeaders =
       `content-md5:${contentMd5}\nhost:${host}\nx-oss-date:${date}\nx-oss-security-token:${oss.credentials.session_token}\n`;
     const signedHeaders = 'content-md5;host;x-oss-date;x-oss-security-token';
     const canonicalRequest = ['PUT', '/' + key, '', canonicalHeaders, signedHeaders,
-      crypto.createHash('sha256').update(data).digest('hex')].join('\n');
+      crypto.createHash('sha256').update(buf).digest('hex')].join('\n');
     const stringToSign = ['OSS4-HMAC-SHA256', date, scope,
       crypto.createHash('sha256').update(canonicalRequest).digest('hex')].join('\n');
     const hmac = (k, s) => crypto.createHmac('sha256', k).update(s).digest();
@@ -174,7 +200,7 @@ async function uploadBuffer(data, opts = {}) {
         'x-oss-content-sha256': 'UNSIGNED-PAYLOAD',
         'Authorization': authorization,
       },
-      body: data,
+      body: buf,
     });
     const text = await res.text();
     results.push({ storage: 'oss', status: res.status, response: text.slice(0, 300) });
@@ -192,11 +218,12 @@ async function uploadBuffer(data, opts = {}) {
  * @returns {Promise<{url: string, storage: string, policy: object, response: any}>}
  */
 async function uploadFile(path, opts = {}) {
-  return uploadBuffer(fs.readFileSync(path), opts);
+  const filename = path.split(/[\\/]/).pop();
+  return uploadBuffer(fs.readFileSync(path), { filename, ...opts });
 }
 
 export {
   requestPolicy, uploadBuffer, uploadFile,
   VIDEO_TYPE, PHOTO_TYPE, MODULE, UPLOAD_SIGN_ID,
-  defaultUploadType, defaultSuffix, guessMime, isPhotoFile, isVideoFile,
+  defaultUploadType, defaultSuffix, guessMime, sniffMime, isPhotoFile, isVideoFile,
 };

@@ -23,16 +23,25 @@ uploaded this way, enhanced with the `uhd` gear, came back at 2560×2560.
 
 ```js
 import fs from 'node:fs';
-import { PosterClient, enhance, uploadFile, defaultUploadType, guessMime } from 'zawa-ai';
+import { PosterClient, enhance } from 'zawa-ai';
 
-const up = await uploadFile('photo.jpg', {
-  filename: 'photo.jpg',
-  mime: guessMime('photo.jpg'),
-  type: defaultUploadType('photo.jpg', false),
-});
-const r = await enhance(new PosterClient(), up.url, { gear: 'uhd', width: 720, height: 720 });
+const buf = fs.readFileSync('photo.jpg');
+const r = await enhance(new PosterClient(), buf, { gear: 'uhd' });
 fs.writeFileSync('out.jpg', Buffer.from(await (await fetch(r.url)).arrayBuffer()));
 ```
+
+`enhance`, `resize`, `removeText`, `cutout`, `removeLogo` and `subjectMask`
+take any of these as the image argument:
+
+* an http(s) URL (used as-is);
+* a local file path (read and uploaded);
+* a `Buffer`, `Uint8Array` or `ArrayBuffer` (MIME sniffed from the magic bytes,
+  and for JPEG/PNG/WebP/GIF/BMP the dimensions too);
+* a base64 string, optionally a `data:image/...;base64,` URL.
+
+Non-URL sources are uploaded through the same `upload/policy` flow below.
+`resolveSource(input)` exposes that step on its own and returns
+`{ url, uploaded, mime, width, height }`.
 
 ## Task pipeline
 

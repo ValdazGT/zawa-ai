@@ -30,6 +30,7 @@ __export(enhance_exports, {
 });
 module.exports = __toCommonJS(enhance_exports);
 var import_api = require("./api.cjs");
+var import_source = require("./source.cjs");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const PENDING = /* @__PURE__ */ new Set([0, 29901, 29902]);
 const ENHANCE_GEARS = {
@@ -42,28 +43,40 @@ const ENHANCE_GEARS = {
   uhd: "ai_super_clear"
   // UHD / 画质增强 AI
 };
-async function enhance(client, imageUrl, opts = {}) {
+async function prepareSource(image, opts = {}) {
+  const src = await (0, import_source.resolveSource)(image, opts);
+  const out = { ...opts, url: src.url };
+  if (out.width == null && src.width != null) out.width = src.width;
+  if (out.height == null && src.height != null) out.height = src.height;
+  return out;
+}
+async function enhance(client, image, opts = {}) {
   const algorithm = ENHANCE_GEARS[opts.gear] || opts.gear;
   if (!algorithm) throw new Error("opts.gear is required (hd | ultra | portrait | uhd)");
-  const created = await client.enhance(algorithm, imageUrl, opts);
-  return waitFor(client, created, opts);
+  const o = await prepareSource(image, opts);
+  const created = await client.enhance(algorithm, o.url, o);
+  return waitFor(client, created, o);
 }
-async function resize(client, imageUrl, opts = {}) {
+async function resize(client, image, opts = {}) {
   if (opts.width == null || opts.height == null) throw new Error("resize needs width and height");
-  const created = await client.magnification(imageUrl, opts);
-  return waitFor(client, created, opts);
+  const o = await prepareSource(image, opts);
+  const created = await client.magnification(o.url, o);
+  return waitFor(client, created, o);
 }
-async function removeText(client, imageUrl, opts = {}) {
-  const created = await client.removeText(imageUrl, opts);
-  return waitFor(client, created, opts);
+async function removeText(client, image, opts = {}) {
+  const o = await prepareSource(image, opts);
+  const created = await client.removeText(o.url, o);
+  return waitFor(client, created, o);
 }
-async function removeLogo(client, imageUrl, opts = {}) {
-  const created = await client.logoRemoval(imageUrl, opts);
-  return waitFor(client, created, opts);
+async function removeLogo(client, image, opts = {}) {
+  const o = await prepareSource(image, opts);
+  const created = await client.logoRemoval(o.url, o);
+  return waitFor(client, created, o);
 }
-async function subjectMask(client, imageUrl, opts = {}) {
-  const created = await client.subjectMask(imageUrl, opts);
-  return waitFor(client, created, opts);
+async function subjectMask(client, image, opts = {}) {
+  const o = await prepareSource(image, opts);
+  const created = await client.subjectMask(o.url, o);
+  return waitFor(client, created, o);
 }
 function immediateUrl(created) {
   const body = parse(created.body);
@@ -78,8 +91,9 @@ function immediateUrl(created) {
   if (!list.length) throw withResponse(new Error(`no media_info_list in: ${created.body.slice(0, 200)}`), body);
   return { url: list[0].media_data, profiles: list[0].media_profiles || {}, raw: d };
 }
-async function cutout(client, imageUrl, opts = {}) {
-  return immediateUrl(await client.cutout(imageUrl, opts));
+async function cutout(client, image, opts = {}) {
+  const o = await prepareSource(image, opts);
+  return immediateUrl(await client.cutout(o.url, o));
 }
 async function waitFor(client, created, opts = {}) {
   const body = parse(created.body);

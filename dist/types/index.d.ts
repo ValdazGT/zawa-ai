@@ -43,6 +43,22 @@ export class PosterClient {
   query(msgId: string, func?: string | null): Promise<PosterResponse>;
 }
 
+export type ImageInput = string | Buffer | Uint8Array | ArrayBuffer;
+
+export interface ImageSource {
+  url: string;
+  uploaded: boolean;
+  mime?: string;
+  width?: number;
+  height?: number;
+}
+
+export interface DecodedImage {
+  buffer: Buffer;
+  mime: string | null;
+  size: { width: number; height: number } | null;
+}
+
 export interface WaitOptions {
   pollMs?: number;
   timeoutMs?: number;
@@ -94,12 +110,12 @@ export declare const VIDEO_TYPE: string;
 export declare const MODULE: string;
 export declare const UPLOAD_SIGN_ID: string;
 
-export declare function enhance(client: PosterClient, imageUrl: string, opts?: EnhanceOptions): Promise<TaskResult>;
-export declare function resize(client: PosterClient, imageUrl: string, opts?: ResizeOptions): Promise<TaskResult>;
-export declare function removeText(client: PosterClient, imageUrl: string, opts?: WaitOptions & { target?: 'text' | 'watermark'; [k: string]: unknown }): Promise<TaskResult>;
-export declare function removeLogo(client: PosterClient, imageUrl: string, opts?: WaitOptions & { inpaint?: boolean }): Promise<TaskResult>;
-export declare function subjectMask(client: PosterClient, imageUrl: string, opts?: WaitOptions & { merge?: boolean }): Promise<TaskResult>;
-export declare function cutout(client: PosterClient, imageUrl: string, opts?: { variant?: '1' | '2c'; modelType?: number; rspMediaType?: string; nMask?: boolean }): Promise<CutoutResult>;
+export declare function enhance(client: PosterClient, image: ImageInput, opts?: EnhanceOptions): Promise<TaskResult>;
+export declare function resize(client: PosterClient, image: ImageInput, opts?: ResizeOptions): Promise<TaskResult>;
+export declare function removeText(client: PosterClient, image: ImageInput, opts?: WaitOptions & { target?: 'text' | 'watermark'; [k: string]: unknown }): Promise<TaskResult>;
+export declare function removeLogo(client: PosterClient, image: ImageInput, opts?: WaitOptions & { inpaint?: boolean }): Promise<TaskResult>;
+export declare function subjectMask(client: PosterClient, image: ImageInput, opts?: WaitOptions & { merge?: boolean }): Promise<TaskResult>;
+export declare function cutout(client: PosterClient, image: ImageInput, opts?: { variant?: '1' | '2c'; modelType?: number; rspMediaType?: string; nMask?: boolean }): Promise<CutoutResult>;
 export declare function waitFor(client: PosterClient, created: PosterResponse, opts?: WaitOptions): Promise<TaskResult>;
 
 export declare function sign(path: string, values: string[], clientId: string, tsMs?: number): Signed;
@@ -114,6 +130,10 @@ export declare function uploadFile(path: string, opts?: Record<string, unknown>)
 export declare function defaultUploadType(file?: string, video?: boolean): string;
 export declare function defaultSuffix(file: string, type: string): string;
 export declare function guessMime(file: string): string;
+export declare function sniffMime(buf: Buffer | Uint8Array): string | null;
+export declare function decodeImageInput(input: ImageInput, opts?: { mime?: string }): DecodedImage | null;
+export declare function resolveSource(input: ImageInput, opts?: Record<string, unknown>): Promise<ImageSource>;
+export declare function imageSize(buf: Buffer | Uint8Array): { width: number; height: number } | null;
 export declare function isPhotoFile(file?: string): boolean;
 export declare function isVideoFile(file?: string): boolean;
 export declare function sleep(ms: number): Promise<void>;
@@ -151,8 +171,12 @@ declare const _default: {
   defaultUploadType: typeof defaultUploadType;
   defaultSuffix: typeof defaultSuffix;
   guessMime: typeof guessMime;
+  sniffMime: typeof sniffMime;
   isPhotoFile: typeof isPhotoFile;
   isVideoFile: typeof isVideoFile;
+  resolveSource: typeof resolveSource;
+  decodeImageInput: typeof decodeImageInput;
+  imageSize: typeof imageSize;
 };
 
 export default _default;

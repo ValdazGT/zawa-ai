@@ -14,8 +14,9 @@ import { SECRETS, SIG_VERSION, secretFor } from './secrets.js';
 import {
   requestPolicy, uploadBuffer, uploadFile,
   PHOTO_TYPE, VIDEO_TYPE, MODULE, UPLOAD_SIGN_ID,
-  defaultUploadType, defaultSuffix, guessMime, isPhotoFile, isVideoFile,
+  defaultUploadType, defaultSuffix, guessMime, sniffMime, isPhotoFile, isVideoFile,
 } from './upload.js';
+import { resolveSource, decodeImageInput, imageSize } from './source.js';
 
 export {
   PosterClient, DEFAULT_BASE, SIGN_ID, APP_ID, APP_VERSION, UA,
@@ -25,7 +26,8 @@ export {
   SECRETS, SIG_VERSION, secretFor,
   requestPolicy, uploadBuffer, uploadFile,
   PHOTO_TYPE, VIDEO_TYPE, MODULE, UPLOAD_SIGN_ID,
-  defaultUploadType, defaultSuffix, guessMime, isPhotoFile, isVideoFile,
+  defaultUploadType, defaultSuffix, guessMime, sniffMime, isPhotoFile, isVideoFile,
+  resolveSource, decodeImageInput, imageSize,
 };
 
 export default {
@@ -36,5 +38,6 @@ export default {
   SECRETS, SIG_VERSION, secretFor,
   requestPolicy, uploadBuffer, uploadFile,
   PHOTO_TYPE, VIDEO_TYPE, MODULE, UPLOAD_SIGN_ID,
-  defaultUploadType, defaultSuffix, guessMime, isPhotoFile, isVideoFile,
+  defaultUploadType, defaultSuffix, guessMime, sniffMime, isPhotoFile, isVideoFile,
+  resolveSource, decodeImageInput, imageSize,
 };

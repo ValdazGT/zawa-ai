@@ -23,9 +23,11 @@ import {
   defaultUploadType,
   defaultSuffix,
   guessMime,
+  sniffMime,
   isPhotoFile,
   isVideoFile
 } from "./upload.js";
+import { resolveSource, decodeImageInput, imageSize } from "./source.js";
 var index_default = {
   PosterClient,
   DEFAULT_BASE,
@@ -59,8 +61,12 @@ var index_default = {
   defaultUploadType,
   defaultSuffix,
   guessMime,
+  sniffMime,
   isPhotoFile,
-  isVideoFile
+  isVideoFile,
+  resolveSource,
+  decodeImageInput,
+  imageSize
 };
 export {
   APP_ID,
@@ -77,11 +83,13 @@ export {
   UPLOAD_SIGN_ID,
   VIDEO_TYPE,
   cutout,
+  decodeImageInput,
   index_default as default,
   defaultSuffix,
   defaultUploadType,
   enhance,
   guessMime,
+  imageSize,
   isPhotoFile,
   isVideoFile,
   md5NibbleSwapHex,
@@ -90,10 +98,12 @@ export {
   removeText,
   requestPolicy,
   resize,
+  resolveSource,
   secretFor,
   sign,
   signedParams,
   sleep,
+  sniffMime,
   subjectMask,
   uploadBuffer,
   uploadFile,
