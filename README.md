@@ -1,6 +1,6 @@
 # zawa-ai
 
-Run **Zawa (X-Design)** cloud image features from Node.js — **without an account**.
+Run Zawa (X-Design) cloud image features from Node.js, without an account.
 
 Zawa is Starii's design app (`com.starii.xdesign`) built on Meitu's RoboNeo/poster
 stack. Its image features are ordinary Meitu poster-cloud tasks
@@ -11,10 +11,10 @@ replays that protocol.
 
 | function | gear | endpoint |
 |---|---|---|
-| `enhance — gear hd` | 高清 (`clearness_high`) | `matting/image_restoration.json` |
-| `enhance — gear ultra` | 超清 (`clearness`) | same |
-| `enhance — gear portrait` | 人像增强 (`clearness_portrait`) | same |
-| `enhance — gear uhd` | **UHD AI** (`ai_super_clear`) | same |
+| `enhance({ gear: 'hd' })` | 高清 (`clearness_high`) | `matting/image_restoration.json` |
+| `enhance({ gear: 'ultra' })` | 超清 (`clearness`) | same |
+| `enhance({ gear: 'portrait' })` | 人像增强 (`clearness_portrait`) | same |
+| `enhance({ gear: 'uhd' })` | UHD AI (`ai_super_clear`) | same |
 | `resize` | 无损改尺寸 (super resolution) | `matting/imagesr.json` |
 | `removeText` | automatic text / watermark removal | `matting/eraser_watermark.json` |
 | `cutout` | background removal (RGBA PNG) | `matting/sod.json` |
@@ -54,7 +54,7 @@ enhance(client, 'https://…/photo.jpg', { gear: 'ultra' }).then((r) => console.
 ```
 
 Local files are uploaded through Meitu's shared `upload/policy` service first,
-because the cloud worker only fetches sources on Meitu storage — a third-party URL
+because the cloud worker only fetches sources on Meitu storage. A third-party URL
 leaves the task queued forever.
 
 ```js
@@ -77,12 +77,18 @@ Other helpers (`client` is a `PosterClient`; `url` is a Meitu-uploaded image URL
 ```js
 import { resize, removeText, cutout, removeLogo, subjectMask } from 'zawa-ai';
 
-const big   = await resize(client, url, { width: 2000, height: 2000 }); // { url, profiles }
-const clean = await removeText(client, url, { target: 'text' });        // or 'watermark'
-const cut   = await cutout(client, url);                                // RGBA PNG url, synchronous
-const logo  = await removeLogo(client, url);                            // inpaint:false -> mask
-const mask  = await subjectMask(client, url);
+const big = await resize(client, url, { width: 2000, height: 2000 });
+const clean = await removeText(client, url, { target: 'text' });
+const cut = await cutout(client, url);
+const mask = await removeLogo(client, url, { inpaint: false });
+const subject = await subjectMask(client, url);
 ```
+
+`resize` returns `{ url, profiles }` like the enhancer. `removeText` defaults to
+`target: 'text'` and also accepts `'watermark'`. `cutout` answers synchronously
+with an RGBA PNG URL, so there is nothing to poll, and `removeLogo` with
+`inpaint: false` returns the detection mask instead of the cleaned photo.
+`subjectMask` resolves to a binary mask.
 
 See [docs/03 — The enhancer](docs/03-enhancer.md) for the request shapes,
 [04 — Uploading](docs/04-uploading.md) for the upload step and the create → poll
@@ -92,9 +98,9 @@ loop, and [02 — Request signing](docs/02-request-signing.md) for the signer.
 
 `src/` is the source of truth. `npm run build` writes:
 
-* `dist/esm/` — ESM build mirroring the files in `src/` (plus a `package.json` with `"type": "module"`)
-* `dist/cjs/` — CommonJS build mirroring the files in `src/`, with `.cjs` extensions
-* `dist/types/index.d.ts` — type declarations
+* `dist/esm/`: ESM build mirroring the files in `src/` (plus a `package.json` with `"type": "module"`)
+* `dist/cjs/`: CommonJS build mirroring the files in `src/`, with `.cjs` extensions
+* `dist/types/index.d.ts`: type declarations
 
 `package.json` maps `import` to `dist/esm/index.js` and `require` to
 `dist/cjs/index.cjs`. The committed `dist/` is the output of the same build.
@@ -125,8 +131,8 @@ Development:
 ```bash
 git clone https://github.com/ValdazGT/zawa-ai.git
 cd zawa-ai
-npm install     # esbuild, build-time only
-npm run build   # src/ -> dist/
+npm install # esbuild, build-time only
+npm run build # src/ -> dist/
 npm test
 ```
 
@@ -139,10 +145,10 @@ authenticated, including the clientId mismatch that has to be worked around.
 
 ## Status
 
-Early. The enhancer family and resize are done and verified. Text/watermark
-removal, cutout (background removal), logo removal and subject masks are ported
-and verified too (logo tasks queue for minutes — see docs). The mask-based erasers
-and segmentation routes accept requests but need more parameters; the whole
+The enhancer family and resize are done and verified. Text/watermark removal,
+cutout (background removal), logo removal and subject masks are ported and
+verified too (logo tasks queue for minutes; see the docs). The mask-based erasers
+and segmentation routes accept requests but need more parameters. The whole
 `imagefixer` repair family, `expand` and `ai_image_manipulation` answer
 `401 未登录` for a guest. See
 [05 — The other feature families](docs/05-other-features.md) for the map.

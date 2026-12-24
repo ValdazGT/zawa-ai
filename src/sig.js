@@ -1,4 +1,4 @@
-// Request signer for api.posters.meitu.com. Reimplements libnativeff.so — the same
+// Request signer for api.posters.meitu.com. Reimplements libnativeff.so, the same
 // native signing library Wink ships, so the algorithm and the 108-entry secret
 // table are shared (see docs/02-request-signing.md).
 //

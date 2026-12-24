@@ -92,7 +92,7 @@ class PosterClient {
   post(path, params = []) {
     return this._send("POST", path, params);
   }
-  // --- cloud image endpoints, straight from the app's RestService (wx1) ---
+  // Cloud image endpoints, from the app's RestService (wx1).
   /**
    * `matting/image_restoration.json` — the 变清晰 ("make clear") family, i.e. the
    * HD / Ultra HD / UHD AI enhancer. Mirrors ClarityNewTask.getSeg() + createTask:
@@ -195,7 +195,7 @@ class PosterClient {
    *
    * `inpaint: true` (default) returns the photo with the logo painted out and
    * the detection boxes in `parameter.detected_boxes`; `inpaint: false` returns
-   * the binary mask. The task queues slowly — minutes, not seconds.
+   * the binary mask. This task queues slowly, minutes rather than seconds.
    */
   logoRemoval(imageUrl, opts = {}) {
     const parameter = {

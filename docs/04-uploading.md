@@ -3,7 +3,7 @@
 ## Why an upload step exists
 
 The cloud worker downloads `media_data` itself, and it only trusts Meitu's own
-storage. Point a task at a third-party URL and there is no error at all — the task
+storage. Point a task at a third-party URL and there is no error at all: the task
 stays at `29901` (queued) forever, because no worker ever fetches it.
 
 The app uploads through Meitu's **Puff** SDK (`com.meitu.puff`,
@@ -13,7 +13,7 @@ that port unchanged:
 
 1. `GET https://strategy.app.meitudata.com/upload/policy?…`, signed with the
    dedicated upload clientId `6184556760494309377`;
-2. the response carries provider credentials — here an OSS/qiniu order;
+2. the response carries provider credentials, here an OSS/qiniu order;
 3. the file is `multipart/form-data` posted to that provider;
 4. the provider's callback gives the final URL, e.g.
    `https://oss-vesdk-wink-priv.meitudata.com/mtlab_photo/….jpg?k=…&t=…`.
@@ -26,7 +26,8 @@ import fs from 'node:fs';
 import { PosterClient, enhance, uploadFile, defaultUploadType, guessMime } from 'zawa-ai';
 
 const up = await uploadFile('photo.jpg', {
-  filename: 'photo.jpg', mime: guessMime('photo.jpg'),
+  filename: 'photo.jpg',
+  mime: guessMime('photo.jpg'),
   type: defaultUploadType('photo.jpg', false),
 });
 const r = await enhance(new PosterClient(), up.url, { gear: 'uhd', width: 720, height: 720 });
@@ -57,7 +58,7 @@ Everything in this module:
 * task creation, polling and result download;
 * the shared upload policy.
 
-The only things that are account-shaped are `ticket`/`transfer_id` (coin billing)
-and the `Gnum-Token` device header. Both can be empty — every result documented
-here was produced with them empty. Paid gears are gated by the *app's* UI
-(subscription checks before the request), not by the API.
+Only `ticket`/`transfer_id` (coin billing) and the `Gnum-Token` device header
+relate to an account. Both can be empty, and every result documented here was
+produced with them empty. Paid gears are gated by the app's UI (subscription
+checks before the request), not by the API.

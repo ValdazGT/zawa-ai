@@ -15,7 +15,7 @@ const r = await enhance(client, up.url, {
   gear: 'uhd',
   width: 720,
   height: 720,
-  onProgress: (p) => process.stderr.write(`\r  ${p.error_code}   `),
+  onProgress: (p) => process.stderr.write(`\r${p.error_code} `),
 });
 process.stderr.write('\n');
 console.log('result', r.url);

@@ -1,8 +1,8 @@
 # 03 — The enhancer (HD / Ultra HD / UHD AI)
 
-This is the feature the port started from: the "make clear" gears the save dialog
-and the 变清晰 tool offer. All of them are one endpoint with a different
-`with_algorithm`, and all of them work **without an account**.
+This is where the port started: the "make clear" gears the save dialog and the
+变清晰 tool offer. They all hit one endpoint with a different `with_algorithm`,
+and they work without an account.
 
 ## Where the contract comes from
 
@@ -29,8 +29,8 @@ and the 变清晰 tool offer. All of them are one endpoint with a different
 | `transfer_id` | empty for a guest |
 | `origin_img_width`, `origin_img_height` | only for `ai_super_clear` |
 
-`params` is a `ClarityReq`, i.e. an object with **two** members — this is the part
-that is easy to get wrong:
+`params` is a `ClarityReq`: an object with two members. Getting this envelope
+right is the main pitfall:
 
 ```json
 {
@@ -76,15 +76,15 @@ Then `GET matting/query.json?msg_id=…` until `error_code` is `0`:
 
 ## Verified runs
 
-All of these were produced from this client with a guest `gid`, no account, on a
-720×720 source:
+These runs were made with `enhance(client, url, opts)` on a 720×720 source, no
+account:
 
-| gear | command | result |
+| gear | options | result |
 |---|---|---|
-| hd | `enhance photo.jpg --gear hd --width 720 --height 720` | result URL |
-| ultra | `--gear ultra` | result URL |
-| portrait | `--gear portrait` | result URL |
-| uhd | `--gear uhd` | 720×720 → **2560×2560** |
+| hd | `{ gear: 'hd', width: 720, height: 720 }` | result URL |
+| ultra | `{ gear: 'ultra' }` | result URL |
+| portrait | `{ gear: 'portrait' }` | result URL |
+| uhd | `{ gear: 'uhd' }` | 720×720 → 2560×2560 |
 
 `ir_mode 3` (`clearness`) on a larger photo returns the same dimensions as the
 source with the enhancement applied; the UHD gear returns a larger result.
@@ -114,7 +114,7 @@ with `with_method=async`. `sr_size_w/h` is the requested output size, capped by
 | `20301` | `MTLABSDK - UNKNOWN ERROR` | the parameter envelope was wrong (this is what a doubly-nested `media_info_list` produces) |
 | `21101` | `PARAMETER ERROR: [Loc=media_info_list, Message=Field required]` | `media_info_list` missing or malformed |
 | `20001` | `MTLABSDK - ALGO MODEL CRASH` | the algorithm ran and failed on the input (seen on tiny webp thumbnails) |
-| `29900` | `RECORD_NOT_FOUND` | unknown `msg_id` — also the sign of a *successful* signature probe |
+| `29900` | `RECORD_NOT_FOUND` | unknown `msg_id`; also the sign of a successful signature probe |
 
 ## Notes
 

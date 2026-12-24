@@ -1,7 +1,7 @@
 # 02 — Request signing
 
 Every call to `api.posters.meitu.com` carries `sig`, `sigTime` and `sigVersion`.
-The signer is `libnativeff.so` — and Zawa ships the *same* file as Wink 3.22.5
+The signer is `libnativeff.so`, and Zawa ships the same file as Wink 3.22.5
 (sha256 `641a1ef30e6090f7f1b23bff13c445564216cc078f793870f4dc4459f317a179`), so the
 algorithm and the 108-entry `clientId → secret` table are shared. `src/sig.js` and
 `src/secrets.js` are therefore the same code that Wink's port uses.
@@ -20,11 +20,11 @@ sig     = lowercase hex of the digest, with the two digits of every byte swapped
 sigVersion = "1.2"
 ```
 
-The nibble swap is load-bearing: the unswapped digest is rejected.
+The nibble swap is required: the server rejects the unswapped digest.
 
 `src/sig.js` implements it; `src/secrets.js` holds the table. Nothing in the table
 has to be brute-forced for `sigTime`, the values list is sorted by the native
-signer itself, and `Access-Token` is folded into the payload — the app's
+signer itself, and `Access-Token` is folded into the payload; the app's
 `HeaderInterceptor` sets it to the literal `abcdefg` when no account exists.
 
 ## Finding the clientId
@@ -32,8 +32,8 @@ signer itself, and `Access-Token` is folded into the payload — the app's
 The Java side is `com.meitu.secret.SigEntity.generatorSig(path, values, key,
 context)` called from `defpackage.b9b` (the `SigInterceptor`), and the key it
 passes is `com.meitu.poster.modulebase.appconfig.e.d()` → `PosterConfig.p0()`.
-That returns `6363893311003183725` — and the server answers **every** request
-signed with it with:
+That returns `6363893311003183725`, and the server answers every request signed
+with it with:
 
 ```json
 {"error_code":1010,"msg":"签名异常"}
@@ -67,7 +67,7 @@ processed. `SIGN_ID` in `src/api.js` is that value.
 | `User-Agent`, `MT-User-Agent` | `MTSJS-MTXX/3.1.0` |
 
 Only `Access-Token` participates in the signature. A guest request works with
-none of the token headers set at all — that is how every result in
+none of the token headers set at all; that is how every result in
 [03 — The enhancer](03-enhancer.md) was produced.
 
 ## Verifying a signature by hand

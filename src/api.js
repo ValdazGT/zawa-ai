@@ -1,4 +1,4 @@
-// HTTP client for api.posters.meitu.com — the Meitu "poster" cloud that Zawa
+// HTTP client for api.posters.meitu.com, the Meitu "poster" cloud that Zawa
 // (X-Design, com.starii.xdesign) uses for its cloud image features.
 //
 // Every request is signed with `sig`/`sigTime`/`sigVersion`, exactly like the
@@ -80,7 +80,7 @@ class PosterClient {
   get(path, params = []) { return this._send('GET', path, params); }
   post(path, params = []) { return this._send('POST', path, params); }
 
-  // --- cloud image endpoints, straight from the app's RestService (wx1) ---
+  // Cloud image endpoints, from the app's RestService (wx1).
 
   /**
    * `matting/image_restoration.json` — the 变清晰 ("make clear") family, i.e. the
@@ -150,7 +150,7 @@ class PosterClient {
     const parameter = {
       rsp_media_type: opts.rspMediaType || 'url',
       requester: opts.requester || 'design_studio_app',
-      target: opts.target || 'text',   // 'text' | 'watermark'
+      target: opts.target || 'text', // 'text' | 'watermark'
       automatic: opts.automatic !== false,
       dilated: opts.dilated !== false,
       return_translucent: !!opts.returnTranslucent,
@@ -190,7 +190,7 @@ class PosterClient {
    *
    * `inpaint: true` (default) returns the photo with the logo painted out and
    * the detection boxes in `parameter.detected_boxes`; `inpaint: false` returns
-   * the binary mask. The task queues slowly — minutes, not seconds.
+   * the binary mask. This task queues slowly, minutes rather than seconds.
    */
   logoRemoval(imageUrl, opts = {}) {
     const parameter = {

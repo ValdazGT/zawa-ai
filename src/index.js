@@ -1,8 +1,8 @@
 // Public surface of zawa-ai: a signed client for Meitu's poster cloud, the
 // enhancer helpers on top of it, and the upload path the worker needs.
 //
-//   import { PosterClient, enhance } from 'zawa-ai';          // ESM
-//   const { PosterClient, enhance } = require('zawa-ai');     // CJS
+//   import { PosterClient, enhance } from 'zawa-ai';
+//   const { PosterClient, enhance } = require('zawa-ai');
 
 import { PosterClient, DEFAULT_BASE, SIGN_ID, APP_ID, APP_VERSION, UA } from './api.js';
 import {

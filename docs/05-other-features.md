@@ -19,8 +19,8 @@ unknowns are.
 }
 ```
 
-The answer is **synchronous** — no `msg_id`, no polling — and it is an RGBA PNG
-whose alpha channel is the foreground mask (verified: 640×564, alpha covers
+The answer is synchronous (no `msg_id`, no polling) and is an RGBA PNG whose
+alpha channel is the foreground mask (verified: 640×564, alpha covers
 ~44 % of the frame, 28.8 KB). `matting/sod_2c.json` is the same call with the
 second model variant and gives a slightly different matte (38.2 KB).
 
@@ -28,13 +28,13 @@ second model variant and gives a slightly different matte (38.2 KB).
 import { PosterClient, cutout } from 'zawa-ai';
 
 const client = new PosterClient();
-const cut = await cutout(client, photoUrl);                 // -> { url, profiles }
+const cut = await cutout(client, photoUrl);
 const cut2 = await cutout(client, photoUrl, { variant: '2c' });
 ```
 
 `parameter` mirrors `MediaParameter`: `rsp_media_type` (default `png`), `nMask`,
-`exist_salient`, `model_type`, `Kind`, `version`, `use_fe`, `return_fe`. The
-drops default to `nMask:true`; `modelType` is optional.
+`exist_salient`, `model_type`, `Kind`, `version`, `use_fe`, `return_fe`. Defaults
+are `nMask: true` with `modelType` optional.
 
 ### Text / watermark removal — `matting/eraser_watermark.json`
 
@@ -53,8 +53,8 @@ matters is `automatic`:
 ```
 
 * `target` is `text` or `watermark`.
-* `automatic: true` → the **inpainted image**; `automatic: false` → the **detection
-  mask only** (2–7 colours, ~2 KB) — that mask is what the app shows as a preview.
+* `automatic: true` returns the inpainted image; `automatic: false` returns the
+  detection mask only (2–7 colours, ~2 KB), which the app shows as a preview.
 
 Verified: near-white pixels in the text band `2614 → 36`, corner watermark
 `279 → 0`, rest of the image intact:
@@ -72,12 +72,14 @@ pass-through (RMSE 0.0025 against the source), so the endpoint works for a guest
 
 ### Video watermark removal — `v1/mtlab/video_watermark_async`
 
-```json
-POST v1/mtlab/video_watermark_async   url=<video url>&aspect_ratio=<"1:1" …>  (aspect_ratio optional)
-GET  v1/mtlab/query?msg_id=…&type=video_watermark   → data.media_info_list[0].media_data
+```
+POST v1/mtlab/video_watermark_async
+     form fields: url=<video url>, aspect_ratio="1:1" (optional)
+GET  v1/mtlab/query?msg_id=…&type=video_watermark
+     -> data.media_info_list[0].media_data
 ```
 
-`VideoWatermarkTask` (roboneo) — it is what `WatermarkCheckHelper.onDownloadAnyway`
+`VideoWatermarkTask` (roboneo) is what `WatermarkCheckHelper.onDownloadAnyway`
 calls when saving a feed video. A guest request is **accepted** and returns a
 processed video; the job runs under `type: "video_watermark"`.
 
@@ -109,20 +111,20 @@ video.
   `data.parameter.detected_boxes` (normalised 0–1 quad).
 * `inpaint: false` → the binary mask.
 
-Verified on a photo with a drawn blue badge + wordmark: the box landed exactly on
-the badge (`[[0.664,0.062] … [0.956,0.207]]`) and the blue pixels went `11144 → 0`.
-On a photo with no logo: empty mask and the inpainted image is byte-identical to
-the source.
+Verified on a photo with a drawn blue badge and wordmark: the box landed exactly
+on the badge (`[[0.664,0.062] … [0.956,0.207]]`) and the blue pixels went
+`11144 → 0`. On a photo with no logo the mask is empty and the inpainted image is
+byte-identical to the source.
 
-**The queue is slow for this task** — the two runs waited ~4 minutes before the
-worker picked them up (`waiting_time: 263109` ms, `alg_process_time` 227 ms). Use a
+The queue is slow for this task. The two runs waited ~4 minutes before the worker
+picked them up (`waiting_time: 263109` ms, `alg_process_time` 227 ms), so use a
 long polling window; the default 5 s poll will look like a timeout otherwise.
 
 ### Subject / passerby mask — `matting/pet_ins_seg.json`
 
 `DivisionPassersTask` → `wx1.m`, a `NormalParameter` with `rsp_media_type: "url"`
 and the count box `zhuti-luren-ins-box: 1` (and `zhuti-luren-merge: 1` for the
-merged mask — the combination that returns quickly):
+merged mask, the combination that returns quickly):
 
 ```json
 { "parameter": { "rsp_media_type": "url", "zhuti-luren-ins-box": 1, "zhuti-luren-merge": 1 },
@@ -144,28 +146,28 @@ is the next step and answered `100000 参数异常` with the fields tried
 `matting/instance_multi_seg.json`, `matting/clothsegment.json`,
 `v2/matting/sam_everything.json`, `matting/open_vocabulary_segm.json`,
 `matting/scribbleinteractseg.json` all answer with a mask PNG URL in
-`data.media_info_list[0].media_data` — synchronous. `pet_ins_seg` answers
+`data.media_info_list[0].media_data` synchronously. `pet_ins_seg` answers
 `100006`.
 
 ## Callable, parameter shape not finished
 
 | endpoint | what | answer |
 |---|---|---|
-| `matting/znxc.json` | AI eraser (image + mask) | `300004` — tried the app's `{rsp_media_type:"png", use_sod:"false", model_type:"lama"}` with image + PNG mask, still rejected |
+| `matting/znxc.json` | AI eraser (image + mask) | `300004`; tried the app's `{rsp_media_type:"png", use_sod:"false", model_type:"lama"}` with image + PNG mask, still rejected |
 | `matting/text_remover_img_sd.json` | AI eraser variant | task created (needs mask as 2nd media) |
-| `matting/aigc_auto_ident_elim_flow.json` | auto identify & eliminate | `300022` — even with the app's exact `{target, automatic:false, rsp_media_type:"png", userboxes:"", requester:"design_studio"}` |
-| `matting/aigc_passerby_remove_flow.json` | automatic passerby removal | `300025` — even with `{remove_type:"passby", img_sd_params:"{\"parameter\":{\"rsp_media_type\":\"url\"}}"}` |
-| `matting/aigc_logo_remove_flow.json` | automatic logo removal | `300024` — even with `init_images={url}` + empty params |
+| `matting/aigc_auto_ident_elim_flow.json` | auto identify & eliminate | `300022`; even with the app's exact `{target, automatic:false, rsp_media_type:"png", userboxes:"", requester:"design_studio"}` |
+| `matting/aigc_passerby_remove_flow.json` | automatic passerby removal | `300025`; even with `{remove_type:"passby", img_sd_params:"{\"parameter\":{\"rsp_media_type\":\"url\"}}"}` |
+| `matting/aigc_logo_remove_flow.json` | automatic logo removal | `300024`; even with `init_images={url}` + empty params |
 | `matting/mtfashionrec.json` | fashion recognition | `300011` |
 | `matting/poster_layering.json` | poster layering | task created, timed out |
 
-Mask-based erasers take the mask as a **second** `media_info_list` entry (image
+Mask-based erasers take the mask as a second `media_info_list` entry (image
 first, then a PNG mask):
 
-```
-RemoveGanTask   → matting/znxc.json                 parameter NormalParameter{rsp_media_type:"png", use_sod:"false", division:"lama"}
-RemoveMergeTask → matting/text_remover_img_sd.json  parameter NormalParameter{model_type:"xiuxiu_pc", …}
-```
+| task | endpoint | parameter |
+|---|---|---|
+| `RemoveGanTask` | `matting/znxc.json` | `NormalParameter{rsp_media_type:"png", use_sod:"false", division:"lama"}` |
+| `RemoveMergeTask` | `matting/text_remover_img_sd.json` | `NormalParameter{model_type:"xiuxiu_pc", …}` |
 
 `NormalParameter` keys: `rsp_media_type`, `use_sod`, `is_text`, `model_type`,
 `seed`, `division`, `show_mask`, `keep_shadow`, `text_remove_param`,
@@ -195,8 +197,8 @@ Endpoints: `imagefixer/init`, `imagefixer/generate_group_task_id`,
 `open_degree` and `transfer_id`), `imagefixer/query`, `imagefixer/batch_query`,
 `imagefixer/task_list`.
 
-**All of it answers `401 未登录`** — the whole family is behind a login (and the
-price tips mention 美豆 per use and 会员专属特权 for `imagefixer_uhd`). `init` is
+**All of it answers `401 未登录`**: the whole family is behind a login, and the
+price tips mention 美豆 per use and 会员专属特权 for `imagefixer_uhd`. `init` is
 readable without an account and lists the server's own gear names and prices:
 
 ```
@@ -209,7 +211,7 @@ clearness_deblur, clearness_omni, clearness_rephoto
 ```
 
 The `clearness_*` names from `init` are **not** valid `with_algorithm` values on
-`matting/image_restoration.json` (`100000 参数异常`) — those run only through the
+`matting/image_restoration.json` (`100000 参数异常`); those run only through the
 imagefixer pipeline.
 
 ### The rest
@@ -224,7 +226,7 @@ imagefixer pipeline.
 | `v1/mtlab/ai_text`, `v1/mtlab/ai_video_watermark_async` | — | `10007` |
 | `api.zawa.ai/*` | account, subscription, agent | login by definition |
 
-The `401` is the server's own login check, before any work happens — the request
+The `401` is the server's own login check, before any work happens. The request
 signature is fine (the same client signs every guest-usable call above).
 
 ## Guest-readable config (no output, but useful)

@@ -28,7 +28,7 @@ function isVideoFile(file) { return !!file && VIDEO_EXT.test(String(file)); }
 /**
  * Picks the upload policy key for a file. The policy carries a MIME allowlist,
  * so sending an image through the video policy is rejected with
- * "MIME type not allowed" — hence the extension check.
+ * "MIME type not allowed", hence the extension check.
  *
  * @param {string} [file]
  * @param {boolean} [video] - Explicit media kind; false forces the photo policy.
@@ -132,7 +132,7 @@ async function uploadBuffer(data, opts = {}) {
     const { body, contentType } = multipart(
       { token: qi.token, key: qi.key },
       'file', opts.filename || 'video.mp4',
-      opts.mime || guessMime(opts.filename) , data);
+      opts.mime || guessMime(opts.filename), data);
     const res = await fetch((qi.url || 'https://up-qagw.meitudata.com') + '/', {
       method: 'POST', headers: { 'Content-Type': contentType, 'User-Agent': 'okhttp/4.12.0' }, body,
     });
@@ -147,7 +147,7 @@ async function uploadBuffer(data, opts = {}) {
   // Aliyun OSS SigV4 PUT, for policies whose order offers oss first.
   const oss = policy.oss;
   if (oss && oss.credentials) {
-    const date = new Date().toISOString().replace(/[-:]|\.\d{3}/g, '') ;  // YYYYMMDDTHHMMSSZ
+    const date = new Date().toISOString().replace(/[-:]|\.\d{3}/g, ''); // YYYYMMDDTHHMMSSZ
     const dateShort = date.slice(0, 8);
     const host = (oss.url || 'https://upload.meitudata.com').replace(/^https?:\/\//, '');
     const key = oss.key;

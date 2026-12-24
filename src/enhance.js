@@ -13,10 +13,10 @@ const PENDING = new Set([0, 29901, 29902]);
 
 /** Gear names as the app's save dialog presents them. */
 const ENHANCE_GEARS = {
-  hd: 'clearness_high',            // 高清
-  ultra: 'clearness',              // 超清
-  portrait: 'clearness_portrait',  // 人像增强
-  uhd: 'ai_super_clear',           // UHD / 画质增强 AI
+  hd: 'clearness_high', // 高清
+  ultra: 'clearness', // 超清
+  portrait: 'clearness_portrait', // 人像增强
+  uhd: 'ai_super_clear', // UHD / 画质增强 AI
 };
 
 /**
@@ -105,8 +105,8 @@ function immediateUrl(created) {
 }
 
 /**
- * Removes the background (cutout). Returns an RGBA PNG URL directly — the
- * endpoint answers in one shot, there is no task to poll.
+ * Removes the background (cutout). The endpoint returns an RGBA PNG URL
+ * directly, so there is no task to poll.
  *
  * @param {PosterClient} client
  * @param {string} imageUrl
