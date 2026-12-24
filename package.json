@@ -1,6 +1,6 @@
 {
   "name": "zawa-ai",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Node.js client for Zawa (X-Design) cloud image features on api.posters.meitu.com - enhancer (HD/Ultra/Portrait/UHD AI), resize, cutout, logo and text removal, OCR; no account required",
   "type": "module",
   "main": "./dist/cjs/index.cjs",
