@@ -43,7 +43,14 @@
   ],
   "author": "Nixel",
   "license": "MIT",
-  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ValdazGT/zawa-ai.git"
+  },
+  "homepage": "https://github.com/ValdazGT/zawa-ai#readme",
+  "bugs": {
+    "url": "https://github.com/ValdazGT/zawa-ai/issues"
+  },
   "engines": {
     "node": ">=18"
   },
