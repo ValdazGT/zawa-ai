@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import * as esm from 'zawa-hd';
+import * as esm from 'zawa-ai';
 
 const require = createRequire(import.meta.url);
-const cjs = require('zawa-hd');
+const cjs = require('zawa-ai');
 
 test('ESM and CJS entry points expose the same core API', () => {
   for (const name of ['PosterClient', 'enhance', 'resize', 'cutout', 'removeText', 'removeLogo',

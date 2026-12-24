@@ -1,4 +1,4 @@
-// Type declarations for zawa-hd.
+// Type declarations for zawa-ai.
 
 export interface Signed {
   sig: string;

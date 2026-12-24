@@ -1,4 +1,4 @@
-# zawa-hd documentation
+# zawa-ai documentation
 
 | # | chapter | what it covers |
 |---|---|---|

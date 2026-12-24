@@ -1,4 +1,4 @@
-# zawa-hd
+# zawa-ai
 
 Run **Zawa (X-Design)** cloud image features from Node.js — **without an account**.
 
@@ -28,8 +28,8 @@ gear; `resize` took a 200×265 source to 800×1060.
 Node.js 18+ (uses global `fetch`). No runtime dependencies.
 
 ```bash
-git clone https://github.com/ValdazGT/zawa-hd.git
-cd zawa-hd
+git clone https://github.com/ValdazGT/zawa-ai.git
+cd zawa-ai
 npm install          # installs esbuild, used only for building
 npm run build        # src/ -> dist/esm, dist/cjs, dist/types
 npm test
@@ -52,7 +52,7 @@ node cli.js gears
 ESM:
 
 ```js
-import { PosterClient, enhance } from 'zawa-hd';
+import { PosterClient, enhance } from 'zawa-ai';
 
 const client = new PosterClient();
 const r = await enhance(client, 'https://…/photo.jpg', { gear: 'uhd', width: 720, height: 720 });
@@ -62,7 +62,7 @@ console.log(r.url);
 CommonJS:
 
 ```js
-const { PosterClient, enhance } = require('zawa-hd');
+const { PosterClient, enhance } = require('zawa-ai');
 
 const client = new PosterClient();
 enhance(client, 'https://…/photo.jpg', { gear: 'ultra' }).then((r) => console.log(r.url));
@@ -85,7 +85,7 @@ leaves the task queued forever. See [04 — Uploading](docs/04-uploading.md).
 The committed `dist/` is the output of the same build.
 
 ```
-zawa-hd/
+zawa-ai/
 ├── cli.js                  shim -> dist/esm/cli.js
 ├── scripts/build.mjs       esbuild: src/ -> dist/esm + dist/cjs + dist/types
 ├── src/

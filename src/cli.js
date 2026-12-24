@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Command line for zawa-hd. All cloud calls work without an account.
+// Command line for zawa-ai. All cloud calls work without an account.
 import fs from 'node:fs';
 import { PosterClient } from './api.js';
 import { enhance, resize, removeText, removeLogo, subjectMask, cutout, ENHANCE_GEARS } from './enhance.js';
@@ -19,7 +19,7 @@ function parseArgs(argv) {
   return out;
 }
 
-const USAGE = `zawa-hd — Zawa (X-Design) cloud image features from the CLI
+const USAGE = `zawa-ai — Zawa (X-Design) cloud image features from the CLI
 
   node cli.js enhance <image_url|file> [--gear hd|ultra|portrait|uhd]
                                   [--width N --height N] [--png] [--out file]
