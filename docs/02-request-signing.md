@@ -72,9 +72,11 @@ none of the token headers set at all — that is how every result in
 
 ## Verifying a signature by hand
 
-```sh
-node cli.js sign matting/query.json probe-does-not-exist
+```js
+import { sign } from 'zawa-ai';
+
+console.log(sign('matting/query.json', ['probe-does-not-exist'], '6184556633574670337'));
+// { sig: '…', sigTime: '…', sigVersion: '1.2' }
 ```
 
-prints `{sig, sigTime, sigVersion}` for the given path and values, which is enough
-to reproduce any request in `curl`.
+That is enough to reproduce any request in `curl`.

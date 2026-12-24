@@ -21,8 +21,16 @@ that port unchanged:
 That URL is what goes into `media_data`. Verified end to end: a local 720×720 JPEG
 uploaded this way, enhanced with the `uhd` gear, came back at 2560×2560.
 
-```sh
-node cli.js enhance ./photo.jpg --gear uhd --width 720 --height 720 --out out.jpg
+```js
+import fs from 'node:fs';
+import { PosterClient, enhance, uploadFile, defaultUploadType, guessMime } from 'zawa-ai';
+
+const up = await uploadFile('photo.jpg', {
+  filename: 'photo.jpg', mime: guessMime('photo.jpg'),
+  type: defaultUploadType('photo.jpg', false),
+});
+const r = await enhance(new PosterClient(), up.url, { gear: 'uhd', width: 720, height: 720 });
+fs.writeFileSync('out.jpg', Buffer.from(await (await fetch(r.url)).arrayBuffer()));
 ```
 
 ## Task pipeline

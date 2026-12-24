@@ -24,14 +24,17 @@ whose alpha channel is the foreground mask (verified: 640×564, alpha covers
 ~44 % of the frame, 28.8 KB). `matting/sod_2c.json` is the same call with the
 second model variant and gives a slightly different matte (38.2 KB).
 
-```sh
-node cli.js cutout photo.jpg --out cutout.png
-node cli.js cutout photo.jpg --variant 2c --out cutout2.png
+```js
+import { PosterClient, cutout } from 'zawa-ai';
+
+const client = new PosterClient();
+const cut = await cutout(client, photoUrl);                 // -> { url, profiles }
+const cut2 = await cutout(client, photoUrl, { variant: '2c' });
 ```
 
 `parameter` mirrors `MediaParameter`: `rsp_media_type` (default `png`), `nMask`,
 `exist_salient`, `model_type`, `Kind`, `version`, `use_fe`, `return_fe`. The
-drops default to `nMask:true`; only `model_type` is passed through from the CLI.
+drops default to `nMask:true`; `modelType` is optional.
 
 ### Text / watermark removal — `matting/eraser_watermark.json`
 
@@ -54,7 +57,12 @@ matters is `automatic`:
   mask only** (2–7 colours, ~2 KB) — that mask is what the app shows as a preview.
 
 Verified: near-white pixels in the text band `2614 → 36`, corner watermark
-`279 → 0`, rest of the image intact. `node cli.js remove-text photo.jpg`.
+`279 → 0`, rest of the image intact:
+
+```js
+import { PosterClient, removeText } from 'zawa-ai';
+const r = await removeText(new PosterClient(), photoUrl, { target: 'text' });
+```
 
 ### Glasses / eye-reflection removal — `matting/rm_eye_glasses.json`
 

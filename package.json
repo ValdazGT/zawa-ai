@@ -14,9 +14,6 @@
     },
     "./package.json": "./package.json"
   },
-  "bin": {
-    "zawa-ai": "./dist/esm/cli.js"
-  },
   "files": [
     "dist",
     "README.md",
@@ -26,7 +23,6 @@
     "build": "node scripts/build.mjs",
     "pretest": "npm run build",
     "test": "node --test test/*.test.mjs",
-    "start": "node cli.js",
     "prepublishOnly": "npm run build"
   },
   "keywords": [
